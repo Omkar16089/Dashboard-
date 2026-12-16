@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Upload Excel or CSV files and instantly create interactive business dashboards." />
+  <title>Smart Analytics — Excel Dashboard Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#">
+        <span class="brand-mark"><i data-lucide="chart-no-axes-combined"></i></span>
+        <span><strong>Smart<span>Analytics</span></strong><small>EXCEL WORKSPACE</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <button class="nav-item active" id="navDashboard"><i data-lucide="layout-dashboard"></i> Dashboard</button>
+      <button class="nav-item" id="navData"><i data-lucide="table-2"></i> Data preview</button>
+      <button class="nav-item" id="navInsights"><i data-lucide="lightbulb"></i> Smart insights</button>
+      <div class="sidebar-bottom">
+        <div class="privacy-card">
+          <span class="privacy-icon"><i data-lucide="shield-check"></i></span>
+          <strong>Your data stays yours</strong>
+          <p>Files are processed in your browser and are not uploaded to a server.</p>
+        </div>
+        <div class="profile-row"><div class="avatar">SA</div><div><strong>Personal workspace</strong><small>Local session</small></div><i data-lucide="more-horizontal"></i></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark"><i data-lucide="chart-no-axes-combined"></i></span><strong>SmartAnalytics</strong></div>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Dashboard overview</strong></div>
+        <div class="top-actions"><span class="secure-label"><i data-lucide="lock"></i> Private workspace</span><button class="icon-button" id="helpBtn" aria-label="Help"><i data-lucide="circle-help"></i></button></div>
+      </header>
+
+      <section class="page-heading">
+        <div><div class="eyebrow">YOUR DATA, AT A GLANCE</div><h1>Dashboard overview</h1><p>Turn spreadsheets into clear, actionable business insights.</p></div>
+        <div class="heading-actions">
+          <button class="button button-light" id="sampleBtn"><i data-lucide="sparkles"></i> Load sample data</button>
+          <button class="button button-primary" id="uploadTopBtn"><i data-lucide="upload"></i> Upload Excel</button>
+        </div>
+      </section>
+
+      <section class="upload-panel" id="uploadPanel">
+        <div class="upload-left"><div class="upload-symbol"><i data-lucide="file-spreadsheet"></i></div><div><h2>Start with your spreadsheet</h2><p>Upload an Excel or CSV file. We’ll detect columns, analyze values and build your dashboard.</p><div class="file-types"><span>.XLSX</span><span>.XLS</span><span>.CSV</span><small>Maximum file size: 20 MB</small></div></div></div>
+        <div class="upload-right"><button class="button button-primary" id="chooseFileBtn"><i data-lucide="folder-up"></i> Choose a file</button><span>or drag and drop it here</span></div>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
+      </section>
+
+      <div class="dataset-toolbar hidden" id="datasetToolbar">
+        <div class="dataset-info"><span class="status-dot"></span><div><strong id="datasetName">Dataset</strong><small id="datasetMeta">0 rows · 0 columns</small></div></div>
+        <div class="toolbar-actions"><select id="sheetSelect" class="select-control hidden" aria-label="Choose worksheet"></select><button class="button button-light button-sm" id="replaceBtn"><i data-lucide="refresh-cw"></i> Replace file</button><button class="button button-primary button-sm" id="exportBtn"><i data-lucide="download"></i> Export filtered data</button></div>
+      </div>
+
+      <section class="dashboard-section hidden" id="dashboardSection">
+        <div class="section-title-row"><div><h2>Performance snapshot</h2><p>Automatically generated from your selected dataset.</p></div><span class="live-tag"><span></span> LIVE ANALYSIS</span></div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="filter-panel">
+          <div class="filter-heading"><div><i data-lucide="list-filter"></i><strong>Explore your data</strong></div><button class="text-button" id="clearFiltersBtn">Clear filters</button></div>
+          <div class="filter-grid">
+            <label>Category / text column<select id="categoryFilter" class="select-control"><option value="">All categories</option></select></label>
+            <label>Category value<select id="categoryValue" class="select-control"><option value="">All values</option></select></label>
+            <label>Numeric column<select id="numericFilter" class="select-control"><option value="">Select a measure</option></select></label>
+            <label>Chart type<select id="chartType" class="select-control"><option value="bar">Bar chart</option><option value="line">Line chart</option><option value="pie">Doughnut chart</option></select></label>
+            <label>Group results by<select id="groupBy" class="select-control"><option value="">Auto detect</option></select></label>
+          </div>
+          <div class="filter-foot"><span id="filterCount">Showing all records</span><span>Filters update the charts and insights automatically</span></div>
+        </div>
+
+        <div class="chart-grid">
+          <article class="chart-card chart-large"><div class="card-heading"><div><h3>Data distribution</h3><p id="mainChartSubtitle">Choose columns to explore your data</p></div><span class="chart-menu-icon"><i data-lucide="chart-column"></i></span></div><div class="chart-wrap"><canvas id="mainChart"></canvas><div class="chart-empty hidden" id="mainChartEmpty">Select a category and numeric column to display a chart.</div></div></article>
+          <article class="chart-card"><div class="card-heading"><div><h3>Category breakdown</h3><p>Share of records by category</p></div><span class="chart-menu-icon"><i data-lucide="chart-pie"></i></span></div><div class="chart-wrap doughnut-wrap"><canvas id="donutChart"></canvas><div class="chart-empty hidden" id="donutEmpty">A text column is needed for this chart.</div></div><div class="legend-note" id="donutNote">Based on the first detected text column.</div></article>
+        </div>
+
+        <div class="lower-grid">
+          <article class="insights-card" id="insightsCard"><div class="card-heading"><div><h3><i data-lucide="lightbulb"></i> Smart insights</h3><p>Quick observations from your spreadsheet</p></div><span class="ai-pill">AUTO</span></div><div id="insightsList" class="insights-list"></div></article>
+          <article class="columns-card"><div class="card-heading"><div><h3>Detected columns</h3><p>Automatically identified data types</p></div></div><div id="columnList" class="column-list"></div></article>
+        </div>
+      </section>
+
+      <section class="data-section hidden" id="dataSection"><div class="section-title-row"><div><h2>Data preview</h2><p>First 100 rows of your currently filtered dataset.</p></div><span class="row-count" id="previewCount"></span></div><div class="table-container"><table id="dataTable"><thead></thead><tbody></tbody></table></div></section>
+
+      <footer><span>© 2026 SmartAnalytics</span><span><i data-lucide="shield-check"></i> Processed locally in your browser</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop hidden" id="helpModal"><div class="help-modal"><button class="modal-close" id="closeHelp" aria-label="Close"><i data-lucide="x"></i></button><div class="modal-icon"><i data-lucide="info"></i></div><h2>How SmartAnalytics works</h2><p>Choose an Excel or CSV file. The app reads the first worksheet by default, detects text, number and date columns, then builds charts and insights automatically.</p><ul><li>Use the worksheet selector to switch Excel sheets.</li><li>Use filters to focus on a category.</li><li>Choose a measure and grouping column to customize the main chart.</li><li>Export the currently filtered rows as an Excel file.</li></ul><p class="modal-note">Your spreadsheet is processed in this browser tab. It is not sent to a backend server.</p></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
